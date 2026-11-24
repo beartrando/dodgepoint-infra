@@ -26,5 +26,10 @@ data:
   REDIS_HOST: "redis"
   REDIS_PORT: "6379"
 
-  BATTLE_TURN_TIME_LIMIT: "21"
-  BATTLE_START_TIME_LIMIT: "5"
+  # Симуляция Dodgepoint (остальные параметры баланса — см. engine src/domain/battle/config/config.ts)
+  BATTLE_TICK_RATE: "20"
+  BATTLE_INTENT_DURATION: "0.1"
+  BATTLE_PICKUP_SPAWN_INTERVAL: "15"
+  BATTLE_PICKUP_MAX_COUNT: "1"
+  BATTLE_PARTICIPANT_SPAWN_INVULNERABILITY: "2"
+  BATTLE_UPDATED_HEARTBEAT: "30"

@@ -1,7 +1,7 @@
 services:
   gateway:
-    container_name: tic-tac-toe-gateway
-    image: ghcr.io/beartrando/tic-tac-toe-gateway/service:${GATEWAY_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-gateway
+    image: ghcr.io/beartrando/dodgepoint-gateway/service:${GATEWAY_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.gateway
@@ -17,8 +17,8 @@ services:
       start_period: 20s
 
   auth:
-    container_name: tic-tac-toe-auth
-    image: ghcr.io/beartrando/tic-tac-toe-auth/service:${AUTH_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-auth
+    image: ghcr.io/beartrando/dodgepoint-auth/service:${AUTH_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.auth
@@ -37,8 +37,8 @@ services:
       start_period: 20s
 
   orchestration:
-    container_name: tic-tac-toe-orchestration
-    image: ghcr.io/beartrando/tic-tac-toe-orchestration/service:${ORCHESTRATION_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-orchestration
+    image: ghcr.io/beartrando/dodgepoint-orchestration/service:${ORCHESTRATION_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.orchestration
@@ -55,8 +55,8 @@ services:
       start_period: 20s
 
   bot:
-    container_name: tic-tac-toe-bot
-    image: ghcr.io/beartrando/tic-tac-toe-bot/service:${BOT_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-bot
+    image: ghcr.io/beartrando/dodgepoint-bot/service:${BOT_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.bot
@@ -76,8 +76,8 @@ services:
       start_period: 20s
 
   battle:
-    container_name: tic-tac-toe-battle
-    image: ghcr.io/beartrando/tic-tac-toe-battle/service:${BATTLE_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-battle
+    image: ghcr.io/beartrando/dodgepoint-battle/service:${BATTLE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.battle
@@ -94,8 +94,8 @@ services:
       start_period: 20s
 
   matchmaking:
-    container_name: tic-tac-toe-matchmaking
-    image: ghcr.io/beartrando/tic-tac-toe-matchmaking/service:${MATCHMAKING_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-matchmaking
+    image: ghcr.io/beartrando/dodgepoint-matchmaking/service:${MATCHMAKING_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.matchmaking
@@ -112,8 +112,8 @@ services:
       start_period: 20s
 
   streaming:
-    container_name: tic-tac-toe-streaming
-    image: ghcr.io/beartrando/tic-tac-toe-streaming/service:${STREAMING_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-streaming
+    image: ghcr.io/beartrando/dodgepoint-streaming/service:${STREAMING_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.streaming
@@ -132,8 +132,8 @@ services:
       start_period: 20s
 
   profile:
-    container_name: tic-tac-toe-profile
-    image: ghcr.io/beartrando/tic-tac-toe-profile/service:${PROFILE_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-profile
+    image: ghcr.io/beartrando/dodgepoint-profile/service:${PROFILE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.profile
@@ -150,8 +150,8 @@ services:
       start_period: 20s
 
   engine:
-    container_name: tic-tac-toe-engine
-    image: ghcr.io/beartrando/tic-tac-toe-engine/service:${ENGINE_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-engine
+    image: ghcr.io/beartrando/dodgepoint-engine/service:${ENGINE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.engine
@@ -173,8 +173,8 @@ services:
       start_period: 20s
 
   infrastructure-telemetry-mcp:
-    container_name: tic-tac-toe-infrastructure-telemetry-mcp
-    image: ghcr.io/beartrando/tic-tac-toe-infrastructure-telemetry-mcp/service:${INFRASTRUCTURE_TELEMETRY_MCP_VERSION:-${DEFAULT_VERSION}}
+    container_name: dodgepoint-infrastructure-telemetry-mcp
+    image: ghcr.io/beartrando/dodgepoint-infrastructure-telemetry-mcp/service:${INFRASTRUCTURE_TELEMETRY_MCP_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
       - ./services/.env.infrastructure-telemetry-mcp
@@ -191,7 +191,7 @@ services:
 
   opentelemetry-collector:
     image: otel/opentelemetry-collector-contrib:0.112.0
-    container_name: tic-tac-toe-opentelemetry-collector
+    container_name: dodgepoint-opentelemetry-collector
     restart: unless-stopped
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
@@ -204,15 +204,11 @@ services:
           - tempo
           - prometheus
     healthcheck:
-      test: ["CMD", "/otelcol-contrib", "validate", "--config=/etc/otel-collector-config.yaml"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      disable: true
 
   postgres:
     image: postgres:17.6
-    container_name: tic-tac-toe-postgres
+    container_name: dodgepoint-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -232,7 +228,7 @@ services:
 
   pgbouncer:
     image: edoburu/pgbouncer
-    container_name: tic-tac-toe-pgbouncer
+    container_name: dodgepoint-pgbouncer
     restart: unless-stopped
     volumes:
       - ./services/infra/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt
@@ -253,7 +249,7 @@ services:
 
   redis:
     image: redis:7.2
-    container_name: tic-tac-toe-redis
+    container_name: dodgepoint-redis
     restart: unless-stopped
     networks:
       - backend

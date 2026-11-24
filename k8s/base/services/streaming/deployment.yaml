@@ -20,7 +20,7 @@ spec:
 
       containers:
         - name: streaming
-          image: ghcr.io/beartrando/tic-tac-toe-streaming/service
+          image: ghcr.io/beartrando/dodgepoint-streaming/service
 
           ports:
             - containerPort: 50051

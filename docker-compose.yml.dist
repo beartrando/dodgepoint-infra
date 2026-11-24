@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: services/server/gateway/Dockerfile
       target: dev
-    container_name: tic-tac-toe-gateway
+    container_name: dodgepoint-gateway
     env_file:
       - services/server/gateway/.env
     ports:
@@ -33,7 +33,7 @@ services:
       context: .
       dockerfile: services/server/auth/Dockerfile
       target: dev
-    container_name: tic-tac-toe-auth
+    container_name: dodgepoint-auth
     env_file:
       - services/server/auth/.env
     environment:
@@ -70,7 +70,7 @@ services:
       context: .
       dockerfile: services/server/orchestration/Dockerfile
       target: dev
-    container_name: tic-tac-toe-orchestration
+    container_name: dodgepoint-orchestration
     env_file:
       - services/server/orchestration/.env
     volumes:
@@ -105,7 +105,7 @@ services:
       context: .
       dockerfile: services/server/bot/Dockerfile
       target: dev
-    container_name: tic-tac-toe-bot
+    container_name: dodgepoint-bot
     env_file:
       - services/server/bot/.env
     environment:
@@ -148,7 +148,7 @@ services:
       context: .
       dockerfile: services/server/battle/Dockerfile
       target: dev
-    container_name: tic-tac-toe-battle
+    container_name: dodgepoint-battle
     env_file:
       - services/server/battle/.env
     volumes:
@@ -183,7 +183,7 @@ services:
       context: .
       dockerfile: services/server/matchmaking/Dockerfile
       target: dev
-    container_name: tic-tac-toe-matchmaking
+    container_name: dodgepoint-matchmaking
     env_file:
       - services/server/matchmaking/.env
     volumes:
@@ -215,7 +215,7 @@ services:
 #      context: .
 #      dockerfile: services/infra/devorc/Dockerfile
 #      target: dev
-#    container_name: tic-tac-toe-devorc
+#    container_name: dodgepoint-devorc
 #    user: "1000:1000"
 #    env_file:
 #      - services/infra/devorc/.env
@@ -244,7 +244,7 @@ services:
       context: .
       dockerfile: services/server/streaming/Dockerfile
       target: dev
-    container_name: tic-tac-toe-streaming
+    container_name: dodgepoint-streaming
     env_file:
       - services/server/streaming/.env
     environment:
@@ -285,7 +285,7 @@ services:
       context: .
       dockerfile: services/server/profile/Dockerfile
       target: dev
-    container_name: tic-tac-toe-profile
+    container_name: dodgepoint-profile
     env_file:
       - services/server/profile/.env
     volumes:
@@ -320,7 +320,7 @@ services:
       context: .
       dockerfile: services/server/engine/Dockerfile
       target: dev
-    container_name: tic-tac-toe-engine
+    container_name: dodgepoint-engine
     env_file:
       - services/server/engine/.env
     environment:
@@ -364,7 +364,7 @@ services:
   #      context: .
   #      dockerfile: services/infra/service-template/Dockerfile
   #      target: dev
-  #    container_name: tic-tac-toe-service-template
+  #    container_name: dodgepoint-service-template
   #    env_file:
   #      - services/infra/service-template/.env
   #    environment:
@@ -391,7 +391,7 @@ services:
       context: .
       dockerfile: services/infra/infrastructure-telemetry-mcp/Dockerfile
       target: dev
-    container_name: tic-tac-toe-infrastructure-telemetry-mcp
+    container_name: dodgepoint-infrastructure-telemetry-mcp
     env_file:
       - services/infra/infrastructure-telemetry-mcp/.env
     environment:
@@ -420,7 +420,7 @@ services:
 
   opentelemetry-collector:
     image: otel/opentelemetry-collector-contrib:0.112.0
-    container_name: tic-tac-toe-opentelemetry-collector
+    container_name: dodgepoint-opentelemetry-collector
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
       - ./services/observability/otel-collector/config.yaml:/etc/otel-collector-config.yaml:ro
@@ -432,15 +432,11 @@ services:
           - tempo
           - prometheus
     healthcheck:
-      test: ["CMD", "/otelcol-contrib", "validate", "--config=/etc/otel-collector-config.yaml"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+      disable: true
 
   postgres:
     image: postgres:17.6
-    container_name: tic-tac-toe-postgres
+    container_name: dodgepoint-postgres
     ports:
       - "5432:5432"
     environment:
@@ -463,7 +459,7 @@ services:
 
   pgbouncer:
     image: edoburu/pgbouncer
-    container_name: tic-tac-toe-pgbouncer
+    container_name: dodgepoint-pgbouncer
     volumes:
       - ./services/infra/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt
       - ./services/infra/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
@@ -483,7 +479,7 @@ services:
 
   redis:
     image: redis:7.2
-    container_name: tic-tac-toe-redis
+    container_name: dodgepoint-redis
     restart: always
     networks:
       - backend

@@ -5,5 +5,5 @@ resources:
   - secret.yaml
 
 images:
-  - name: ghcr.io/beartrando/tic-tac-toe-bot/service
+  - name: ghcr.io/beartrando/dodgepoint-bot/service
     newTag: "dev"

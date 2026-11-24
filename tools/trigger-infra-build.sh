@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PROJECT_PREFIX="tic-tac-toe"
+PROJECT_PREFIX="dodgepoint"
 GITHUB_ORG="beartrando"
 
 : "${GH_PAT:?Set GH_PAT environment variable}"

@@ -1,38 +1,38 @@
 [submodule "services/front"]
     path = services/front
-    url = git@github.com:beartrando/tic-tac-toe-front.git
+    url = git@github.com:beartrando/dodgepoint-front.git
 [submodule "services/server/auth"]
     path = services/server/auth
-    url = git@github.com:beartrando/tic-tac-toe-auth.git
+    url = git@github.com:beartrando/dodgepoint-auth.git
 [submodule "services/server/gateway"]
     path = services/server/gateway
-    url = git@github.com:beartrando/tic-tac-toe-gateway.git
+    url = git@github.com:beartrando/dodgepoint-gateway.git
 [submodule "services/server/profile"]
     path = services/server/profile
-    url = git@github.com:beartrando/tic-tac-toe-profile.git
+    url = git@github.com:beartrando/dodgepoint-profile.git
 [submodule "services/server/orchestration"]
     path = services/server/orchestration
-    url = git@github.com:beartrando/tic-tac-toe-orchestration.git
+    url = git@github.com:beartrando/dodgepoint-orchestration.git
 [submodule "services/server/streaming"]
     path = services/server/streaming
-    url = git@github.com:beartrando/tic-tac-toe-streaming.git
+    url = git@github.com:beartrando/dodgepoint-streaming.git
 [submodule "services/infra/infrastructure-telemetry-mcp"]
     path = services/infra/infrastructure-telemetry-mcp
-    url = git@github.com:beartrando/tic-tac-toe-infrastructure-telemetry-mcp.git
+    url = git@github.com:beartrando/dodgepoint-infrastructure-telemetry-mcp.git
 
 
 [submodule "services/server/engine"]
     path = services/server/engine
-    url = git@github.com:beartrando/tic-tac-toe-engine.git
+    url = git@github.com:beartrando/dodgepoint-engine.git
 [submodule "services/server/matchmaking"]
     path = services/server/matchmaking
-    url = git@github.com:beartrando/tic-tac-toe-matchmaking.git
+    url = git@github.com:beartrando/dodgepoint-matchmaking.git
 [submodule "services/server/bot"]
     path = services/server/bot
-    url = git@github.com:beartrando/tic-tac-toe-bot.git
+    url = git@github.com:beartrando/dodgepoint-bot.git
 [submodule "services/server/battle"]
     path = services/server/battle
-    url = git@github.com:beartrando/tic-tac-toe-battle.git
+    url = git@github.com:beartrando/dodgepoint-battle.git
 
 [submodule "services/infra/service-template"]
     path = services/infra/service-template
@@ -44,10 +44,10 @@
     url = git@github.com:beartrando/devorc.git
 [submodule "services/infra/observability"]
     path = services/infra/observability
-    url = git@github.com:beartrando/tic-tac-toe-observability.git
+    url = git@github.com:beartrando/dodgepoint-observability.git
 [submodule "services/infra/kibana"]
 	path = services/infra/kibana
-	url = git@github.com:beartrando/tic-tac-toe-kibana.git
+	url = git@github.com:beartrando/dodgepoint-kibana.git
 
 [submodule "shared/persistent-logger"]
     path = shared/persistent-logger
@@ -82,14 +82,14 @@
 
 [submodule "docs/context"]
     path = docs/context
-    url = git@github.com:beartrando/tic-tac-toe-context.git
+    url = git@github.com:beartrando/dodgepoint-context.git
 [submodule "docs/workflow"]
     path = docs/workflow
     url = git@github.com:beartrando/workflow.git
 
 [submodule "proto"]
     path = proto
-    url = git@github.com:beartrando/tic-tac-toe-proto.git
+    url = git@github.com:beartrando/dodgepoint-proto.git
 
 [submodule "tools/make"]
 	path = tools/make

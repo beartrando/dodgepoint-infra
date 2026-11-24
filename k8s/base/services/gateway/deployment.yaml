@@ -19,7 +19,7 @@ spec:
         - name: ghcr-pull-secret
       containers:
         - name: gateway
-          image: ghcr.io/beartrando/tic-tac-toe-gateway/service
+          image: ghcr.io/beartrando/dodgepoint-gateway/service
 
           ports:
             - containerPort: 9090

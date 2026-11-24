@@ -4,4 +4,4 @@ FLUTTER_SERVICES := front
 
 GIT_BASE := services/server/auth services/server/gateway services/server/profile
 
-PROJECT_PREFIX := tic-tac-toe
+PROJECT_PREFIX := dodgepoint
