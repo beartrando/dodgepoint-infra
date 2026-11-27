@@ -3,6 +3,7 @@ packages:
   - 'services/infra/*'
   - 'services/*'
   - 'shared/*'
+  - 'tools/*'
 
 # @shared/* всегда резолвятся как локальные workspace-модули, даже если где-то
 # в пакетах осталась git+https-спецификация (в сабмодулях shared/* свои
