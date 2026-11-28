@@ -1,3 +1,12 @@
+x-platform-hosts: &platform-hosts
+  # внешняя платформа (WireGuard wg0)
+  - "kafka:10.100.0.1"
+  - "elasticsearch:10.100.0.1"
+  - "postgres:10.100.0.1"
+  - "pgbouncer:10.100.0.1"
+  - "tempo:10.100.0.1"
+  - "prometheus:10.100.0.1"
+
 services:
   gateway:
     container_name: dodgepoint-gateway
@@ -7,6 +16,7 @@ services:
       - ./services/.env.gateway
     ports:
       - "9090:9090"
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -24,9 +34,7 @@ services:
       - ./services/.env.auth
     environment:
       KAFKAJS_NO_PARTITIONER_WARNING: 1
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -42,9 +50,7 @@ services:
     restart: unless-stopped
     env_file:
       - ./services/.env.orchestration
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -63,9 +69,7 @@ services:
     environment:
       ELASTICSEARCH_USERNAME: elastic
       ELASTICSEARCH_PASSWORD: ${ELASTIC_PASSWORD:-changeme}
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -81,9 +85,7 @@ services:
     restart: unless-stopped
     env_file:
       - ./services/.env.battle
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -99,9 +101,7 @@ services:
     restart: unless-stopped
     env_file:
       - ./services/.env.matchmaking
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -117,11 +117,9 @@ services:
     restart: unless-stopped
     env_file:
       - ./services/.env.streaming
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
     ports:
       - "8080:8080"
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -137,9 +135,7 @@ services:
     restart: unless-stopped
     env_file:
       - ./services/.env.profile
-    depends_on:
-      pgbouncer:
-        condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -159,10 +155,9 @@ services:
       ELASTICSEARCH_USERNAME: elastic
       ELASTICSEARCH_PASSWORD: ${ELASTIC_PASSWORD:-changeme}
     depends_on:
-      pgbouncer:
-        condition: service_healthy
       redis:
         condition: service_healthy
+    extra_hosts: *platform-hosts
     networks:
       - backend
     healthcheck:
@@ -172,80 +167,26 @@ services:
       retries: 10
       start_period: 20s
 
-  infrastructure-telemetry-mcp:
-    container_name: dodgepoint-infrastructure-telemetry-mcp
-    image: ghcr.io/beartrando/dodgepoint-infrastructure-telemetry-mcp/service:${INFRASTRUCTURE_TELEMETRY_MCP_VERSION:-${DEFAULT_VERSION}}
-    restart: unless-stopped
-    env_file:
-      - ./services/.env.infrastructure-telemetry-mcp
-    environment:
-      PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false"
-    networks:
-      - backend
-    healthcheck:
-      test: [ "CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health || exit 1" ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
-
   opentelemetry-collector:
     image: otel/opentelemetry-collector-contrib:0.112.0
     container_name: dodgepoint-opentelemetry-collector
     restart: unless-stopped
+    # root нужен, чтобы писать персистентную очередь в именованный том
+    user: "0:0"
     command: ["--config=/etc/otel-collector-config.yaml"]
     volumes:
-      - ./services/observability/otel-collector/config.yaml:/etc/otel-collector-config.yaml:ro
+      - ./services/infra/otel-collector/config.yaml:/etc/otel-collector-config.yaml:ro
+      - otel_queue:/var/lib/otelcol/queue
     ports:
       - "4318:4318"
+    extra_hosts: *platform-hosts
     networks:
       backend:
         aliases:
           - tempo
           - prometheus
     healthcheck:
-      disable: true
-
-  postgres:
-    image: postgres:17.6
-    container_name: dodgepoint-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
-      POSTGRES_INITDB_ARGS: "--auth-host=md5"
-    volumes:
-      - ./services/infra/postgres/data:/var/lib/postgresql/data
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
-
-  pgbouncer:
-    image: edoburu/pgbouncer
-    container_name: dodgepoint-pgbouncer
-    restart: unless-stopped
-    volumes:
-      - ./services/infra/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt
-      - ./services/infra/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
-    tmpfs:
-      - /var/run/pgbouncer:uid=70,gid=70,mode=0755
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - backend
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -h postgres -p 5432"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+      disable: true   # distroless-образ: нет shell/wget; статус на :13133 (health_check)
 
   redis:
     image: redis:7.2
@@ -258,6 +199,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+volumes:
+  otel_queue:
 
 networks:
   backend:
