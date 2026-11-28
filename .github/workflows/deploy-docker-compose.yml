@@ -71,6 +71,11 @@ jobs:
 
             docker rmi "ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }}"
 
+            # тег сервиса для docker-compose.yml (${AUTH_VERSION:-${DEFAULT_VERSION}} и т.п.) —
+            # тот же, что у predeploy; не зависим от .env на сервере
+            VERSION_VAR="$(echo "$SERVICE" | tr 'a-z-' 'A-Z_')_VERSION"
+            export "$VERSION_VAR=${{ github.event.client_payload.version }}"
+
             OLD_IMAGE=$(docker inspect \
               "$(docker compose ps -q "$SERVICE")" \
               --format '{{.Image}}' 2>/dev/null || true)
