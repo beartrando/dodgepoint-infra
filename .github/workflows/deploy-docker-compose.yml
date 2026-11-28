@@ -54,10 +54,19 @@ jobs:
 
             trap cleanup EXIT
 
+            # внешняя платформа (WireGuard wg0) — синхронно с x-platform-hosts в docker-compose.yml
+            PLATFORM_IP="10.100.0.1"
+
             docker run \
               --rm \
               --env-file "./services/.env.$SERVICE" \
               --network dodgepoint_backend \
+              --add-host "postgres:$PLATFORM_IP" \
+              --add-host "pgbouncer:$PLATFORM_IP" \
+              --add-host "kafka:$PLATFORM_IP" \
+              --add-host "elasticsearch:$PLATFORM_IP" \
+              --add-host "tempo:$PLATFORM_IP" \
+              --add-host "prometheus:$PLATFORM_IP" \
               "ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }}"
 
             docker rmi "ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }}"
