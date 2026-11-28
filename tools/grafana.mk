@@ -1,8 +1,8 @@
 # grafana — дашборды проекта в Grafana.
-# Дашборды хранятся в services/observability/grafana/dashboards и создаются/обновляются
+# Дашборды хранятся в services/infra/grafana/dashboards и создаются/обновляются
 # в Grafana через HTTP API (tools/grafana/publish-dashboards.sh) — ключ обновления uid в файле.
 
-GRAFANA_DASHBOARDS_DIR := services/observability/grafana/dashboards
+GRAFANA_DASHBOARDS_DIR := services/infra/grafana/dashboards
 
 .PHONY: grafana-dashboards-check grafana-dashboards-publish
 

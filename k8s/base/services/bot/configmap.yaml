@@ -23,3 +23,6 @@ data:
   PG_BOSS_APPLICATION_NAME: "bot-pg-boss"
 
   DEVICE_ID: "bot-device-id"
+
+  # Возврат выбывшего бота в ту же арену, с
+  BOT_REJOIN_DELAY: "3"

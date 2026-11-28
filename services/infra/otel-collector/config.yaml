@@ -1,0 +1,88 @@
+# Отказоустойчивый прокси телеметрии: сервисы -> collector -> Tempo / Prometheus платформы (10.100.0.1).
+# Если платформа недоступна, данные копятся в персистентной очереди (file_storage) и
+# дошлются, когда она вернётся. Очередь переживает рестарт коллектора.
+#
+# Имена tempo/prometheus внутри коллектора резолвятся через его extra_hosts в 10.100.0.1.
+# Для остальных контейнеров сети backend это алиасы самого коллектора, поэтому старые
+# эндпоинты сервисов (http://tempo:4318, http://prometheus:9090/api/v1/otlp/v1/metrics)
+# тоже попадают сюда.
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage/queue:
+    directory: /var/lib/otelcol/queue
+    create_directory: true
+    timeout: 10s
+    compaction:
+      on_start: true
+      on_rebound: true
+      directory: /var/lib/otelcol/queue
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+  # Совместимость с эндпоинтом OTLP-ресивера Prometheus (алиас prometheus:9090).
+  otlp/prometheus-compat:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:9090
+        metrics_url_path: /api/v1/otlp/v1/metrics
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+  batch:
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+    timeout: 5s
+
+exporters:
+  otlphttp/tempo:
+    endpoint: http://tempo:4318
+    timeout: 10s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 60s
+      max_elapsed_time: 0   # не выбрасывать данные по таймауту ретраев, держать в очереди
+    sending_queue:
+      enabled: true
+      storage: file_storage/queue
+      num_consumers: 4
+      queue_size: 20000     # в батчах; при переполнении новые данные отбрасываются
+
+  otlphttp/prometheus:
+    metrics_endpoint: http://prometheus:9090/api/v1/otlp/v1/metrics
+    timeout: 10s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 60s
+      max_elapsed_time: 0
+    sending_queue:
+      enabled: true
+      storage: file_storage/queue
+      num_consumers: 4
+      queue_size: 20000
+
+service:
+  extensions: [health_check, file_storage/queue]
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/tempo]
+    metrics:
+      receivers: [otlp, otlp/prometheus-compat]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/prometheus]

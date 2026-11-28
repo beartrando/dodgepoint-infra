@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Создаёт/обновляет дашборды проекта в Grafana через HTTP API.
 #
-# Дашборды: services/observability/grafana/dashboards/*.json (uid внутри файла —
+# Дашборды: services/infra/grafana/dashboards/*.json (uid внутри файла —
 # ключ обновления). Все кладутся в папку GRAFANA_FOLDER (создаётся, если её нет).
 #
 # Окружение:
@@ -12,7 +12,7 @@
 #   GRAFANA_FOLDER_UID uid папки (по умолчанию dodgepoint)
 set -euo pipefail
 
-DASHBOARDS_DIR=${1:-services/observability/grafana/dashboards}
+DASHBOARDS_DIR=${1:-services/infra/grafana/dashboards}
 GRAFANA_URL=${GRAFANA_URL:-https://grafana.beartrando.org}
 GRAFANA_FOLDER=${GRAFANA_FOLDER:-Dodgepoint}
 GRAFANA_FOLDER_UID=${GRAFANA_FOLDER_UID:-dodgepoint}

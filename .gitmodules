@@ -16,11 +16,6 @@
 [submodule "services/server/streaming"]
     path = services/server/streaming
     url = git@github.com:beartrando/dodgepoint-streaming.git
-[submodule "services/infra/infrastructure-telemetry-mcp"]
-    path = services/infra/infrastructure-telemetry-mcp
-    url = git@github.com:beartrando/dodgepoint-infrastructure-telemetry-mcp.git
-
-
 [submodule "services/server/engine"]
     path = services/server/engine
     url = git@github.com:beartrando/dodgepoint-engine.git
@@ -33,21 +28,6 @@
 [submodule "services/server/battle"]
     path = services/server/battle
     url = git@github.com:beartrando/dodgepoint-battle.git
-
-[submodule "services/infra/service-template"]
-    path = services/infra/service-template
-    url = git@github.com:beartrando/service-template.git
-
-
-[submodule "services/infra/devorc"]
-    path = services/infra/devorc
-    url = git@github.com:beartrando/devorc.git
-[submodule "services/infra/observability"]
-    path = services/infra/observability
-    url = git@github.com:beartrando/dodgepoint-observability.git
-[submodule "services/infra/kibana"]
-	path = services/infra/kibana
-	url = git@github.com:beartrando/dodgepoint-kibana.git
 
 [submodule "shared/persistent-logger"]
     path = shared/persistent-logger
