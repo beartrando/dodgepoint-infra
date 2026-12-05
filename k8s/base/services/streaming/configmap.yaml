@@ -31,4 +31,3 @@ data:
 
   KAFKA_BROKERS: "10.100.0.1:9092"
   KAFKA_CLIENT_ID: "streaming-client"
-  MESSAGE_PRODUCER_TOPIC_BOT_CONNECTING_REQUEST: "bot.connecting-request"

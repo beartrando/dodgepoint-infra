@@ -12,7 +12,7 @@ data:
 
   SERVICE_AUTH_URL: "auth:50051"
   SERVICE_PROFILE_URL: "profile:50051"
-  SERVICE_ENGINE_URL: "engine:50051"
+  SERVICE_MATCHMAKING_URL: "matchmaking:50051"
   SERVICE_BATTLE_URL: "battle:50051"
 
   PG_BOSS_MAX: "5"
@@ -21,6 +21,7 @@ data:
 
   KAFKA_BROKERS: "10.100.0.1:9092"
   KAFKA_CLIENT_ID: "orchestration-client"
+  MESSAGE_PRODUCER_TOPIC_BOT_CONNECTING_REQUEST: "bot.connecting-request"
 
   REDIS_HOST: "redis"
   REDIS_PORT: "6379"

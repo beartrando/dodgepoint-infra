@@ -60,9 +60,6 @@
     path = shared/otel
     url = git@github.com:beartrando/shared-otel.git
 
-[submodule "docs/context"]
-    path = docs/context
-    url = git@github.com:beartrando/dodgepoint-context.git
 [submodule "docs/workflow"]
     path = docs/workflow
     url = git@github.com:beartrando/workflow.git
