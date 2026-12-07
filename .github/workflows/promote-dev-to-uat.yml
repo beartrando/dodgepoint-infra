@@ -3,9 +3,9 @@ name: Promote dev to uat
 run-name: Promote dev to uat -- ${{ github.event.head_commit.message }}
 
 on:
-  push:
-    branches:
-      - dev
+  # Отключено: продвижение dev → uat → prod — вручную (make git-merge-dev-to-uat).
+  # Было: push в dev.
+  workflow_dispatch:
 
 permissions:
   contents: write
