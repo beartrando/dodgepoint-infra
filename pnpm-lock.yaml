@@ -10,6 +10,7 @@ overrides:
   '@shared/elastic': workspace:*
   '@shared/errors': workspace:*
   '@shared/grpc-client-manager': workspace:*
+  '@shared/grpc-server': workspace:*
   '@shared/kafka-manager': workspace:*
   '@shared/logger': workspace:*
   '@shared/pg-boss-manager': workspace:*
@@ -44,6 +45,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -135,6 +139,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -223,6 +230,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -329,6 +339,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -426,6 +439,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/logger':
         specifier: workspace:*
         version: link:../../../shared/logger
@@ -526,6 +542,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -593,6 +612,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -690,6 +712,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -778,6 +803,9 @@ importers:
       '@shared/grpc-client-manager':
         specifier: workspace:*
         version: link:../../../shared/grpc-client-manager
+      '@shared/grpc-server':
+        specifier: workspace:*
+        version: link:../../../shared/grpc-server
       '@shared/kafka-manager':
         specifier: workspace:*
         version: link:../../../shared/kafka-manager
@@ -902,6 +930,22 @@ importers:
         version: 5.9.3
 
   shared/grpc-client-manager:
+    dependencies:
+      '@grpc/grpc-js':
+        specifier: ^1.14.3
+        version: 1.14.6
+      '@shared/logger':
+        specifier: workspace:*
+        version: link:../logger
+    devDependencies:
+      '@types/node':
+        specifier: ^24.12.0
+        version: 24.19.2
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
+  shared/grpc-server:
     dependencies:
       '@grpc/grpc-js':
         specifier: ^1.14.3

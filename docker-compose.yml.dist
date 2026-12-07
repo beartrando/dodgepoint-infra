@@ -49,6 +49,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -82,6 +83,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -118,6 +120,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -152,6 +155,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -185,6 +189,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -224,6 +229,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -257,6 +263,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules
@@ -293,6 +300,7 @@ services:
       - /usr/src/app/shared/cache-store/node_modules
       - /usr/src/app/shared/errors/node_modules
       - /usr/src/app/shared/grpc-client-manager/node_modules
+      - /usr/src/app/shared/grpc-server/node_modules
       - /usr/src/app/shared/kafka-manager/node_modules
       - /usr/src/app/shared/logger/node_modules
       - /usr/src/app/shared/otel/node_modules

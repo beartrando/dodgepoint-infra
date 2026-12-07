@@ -71,3 +71,6 @@
 [submodule "tools/make"]
 	path = tools/make
 	url = git@github.com:beartrando/make.git
+[submodule "shared/grpc-server"]
+    path = shared/grpc-server
+    url = git@github.com:beartrando/shared-grpc-server.git
