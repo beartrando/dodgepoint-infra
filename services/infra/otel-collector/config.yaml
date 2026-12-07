@@ -33,6 +33,48 @@ receivers:
         endpoint: 0.0.0.0:9090
         metrics_url_path: /api/v1/otlp/v1/metrics
 
+  # Хост (DODGEPOINT-31): корень хоста смонтирован в /hostfs (только чтение).
+  # paging — swap in/out, processes — процессы в очереди и заблокированные (замена PSI:
+  # в этой версии коллектора ресивера /proc/pressure нет).
+  hostmetrics:
+    root_path: /hostfs
+    collection_interval: 15s
+    scrapers:
+      cpu:
+        metrics:
+          system.cpu.utilization:
+            enabled: true
+      load:
+      memory:
+        metrics:
+          system.memory.utilization:
+            enabled: true
+      paging:
+        metrics:
+          system.paging.utilization:
+            enabled: true
+      # disk — I/O дисков (iowait при swap); filesystem не включён: с root_path в этой
+      # версии коллектора он падает на чтении /mounts.
+      disk:
+      network:
+      processes:
+
+  # Контейнеры всех стеков на хосте: CPU, память, throttling (docker.sock только на чтение).
+  # API 1.44 — Docker 25+ (Docker 29 ниже 1.44 не принимает).
+  docker_stats:
+    endpoint: unix:///var/run/docker.sock
+    api_version: "1.44"
+    collection_interval: 15s
+    metrics:
+      container.cpu.throttling_data.throttled_time:
+        enabled: true
+      container.cpu.throttling_data.periods:
+        enabled: true
+      container.cpu.throttling_data.throttled_periods:
+        enabled: true
+      container.memory.percent:
+        enabled: true
+
 processors:
   memory_limiter:
     check_interval: 1s
@@ -42,6 +84,20 @@ processors:
     send_batch_size: 1024
     send_batch_max_size: 2048
     timeout: 5s
+  # Метрики хоста и контейнеров — в Prometheus под job = HOST_METRICS_SERVICE_NAME
+  # (на сервере dodgepoint-host, локально dodgepoint-host-local).
+  resource/host:
+    attributes:
+      - key: service.name
+        value: ${env:HOST_METRICS_SERVICE_NAME}
+        action: upsert
+  # Prometheus кладёт атрибуты ресурса в target_info, а не в метки рядов: имя контейнера
+  # копируется в атрибут точки, иначе ряды разных контейнеров сольются.
+  transform/host:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["container_name"], resource.attributes["container.name"]) where resource.attributes["container.name"] != nil
 
 exporters:
   otlphttp/tempo:
@@ -85,4 +141,8 @@ service:
     metrics:
       receivers: [otlp, otlp/prometheus-compat]
       processors: [memory_limiter, batch]
+      exporters: [otlphttp/prometheus]
+    metrics/host:
+      receivers: [hostmetrics, docker_stats]
+      processors: [memory_limiter, resource/host, transform/host, batch]
       exporters: [otlphttp/prometheus]

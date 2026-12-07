@@ -331,9 +331,15 @@ services:
     # root нужен, чтобы писать персистентную очередь в именованный том
     user: "0:0"
     command: ["--config=/etc/otel-collector-config.yaml"]
+    environment:
+      # job метрик хоста и контейнеров в Prometheus (DODGEPOINT-31)
+      HOST_METRICS_SERVICE_NAME: dodgepoint-host-local
     volumes:
       - ./services/infra/otel-collector/config.yaml:/etc/otel-collector-config.yaml:ro
       - otel_queue:/var/lib/otelcol/queue
+      # hostmetrics: корень хоста; docker_stats: docker.sock — только чтение
+      - /:/hostfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - "4318:4318"
     extra_hosts: *platform-hosts
