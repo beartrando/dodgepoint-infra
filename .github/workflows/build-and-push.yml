@@ -50,7 +50,7 @@ jobs:
       - name: Update shared folders
         env:
           BRANCH: ${{ github.event.client_payload.branch }}
-          SHARED_MODULES: "cache-store errors grpc-client-manager kafka-manager logger otel persistent-logger pg-boss-manager state-store timer"
+          SHARED_MODULES: "cache-store errors grpc-client-manager grpc-server kafka-manager logger otel persistent-logger pg-boss-manager state-store timer"
         run: |
           for dir in $SHARED_MODULES; do
             git -C "shared/$dir" fetch origin
