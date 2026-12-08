@@ -20,7 +20,7 @@ env:
 
 jobs:
   build-and-push:
-    if: ${{ !contains(fromJSON('["dev"]'), github.event.client_payload.branch) }}
+    if: ${{ github.event.client_payload.branch == 'dev' }}
     environment: ${{ github.event.client_payload.branch }}
     runs-on: ubuntu-latest
     steps:
@@ -95,9 +95,6 @@ jobs:
             -f "${{ steps.checkout-service.outputs.path }}/Dockerfile" .
 
           docker tag ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.version }} \
-            ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.branch }}
-
-          docker tag ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.version }} \
             ghcr.io/${{ github.event.client_payload.repo }}/service:latest
 
           docker tag ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.version }} \
@@ -110,32 +107,57 @@ jobs:
             -f "${{ steps.checkout-service.outputs.path }}/Dockerfile" .
 
           docker tag ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }} \
-            ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.branch }}
-
-          docker tag ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }} \
             ghcr.io/${{ github.event.client_payload.repo }}/predeploy:latest
 
           docker tag ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }} \
             ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.sha }}
 
-
       - name: Push image
         run: |
           echo "${{ secrets.GH_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
           docker push ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.version }}
-          docker push ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.branch }}
           docker push ghcr.io/${{ github.event.client_payload.repo }}/service:${{ github.event.client_payload.sha }}
           docker push ghcr.io/${{ github.event.client_payload.repo }}/service:latest
 
           docker push ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.version }}
-          docker push ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.branch }}
           docker push ghcr.io/${{ github.event.client_payload.repo }}/predeploy:${{ github.event.client_payload.sha }}
           docker push ghcr.io/${{ github.event.client_payload.repo }}/predeploy:latest
 
+  push-branch-tag:
+    needs: build-and-push
+    if: ${{ !cancelled() && needs.build-and-push.result != 'failure' }}
+    environment: ${{ github.event.client_payload.branch }}
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.event.client_payload.repo }}
+      SHA: ${{ github.event.client_payload.sha }}
+      BRANCH: ${{ github.event.client_payload.branch }}
+      VERSION: ${{ github.event.client_payload.version }}
+    steps:
+      - name: Login to registry
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: echo "$GH_PAT" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Tag image with branch and version
+        run: |
+          for NAME in service predeploy; do
+            SRC="$IMAGE/$NAME:$SHA"
+
+            if ! docker buildx imagetools inspect "$SRC" >/dev/null 2>&1; then
+              echo "::error::Образ $SRC не найден: коммит $SHA не собирался на dev (merge-коммит при продвижении?)"
+              exit 1
+            fi
+
+            docker buildx imagetools create \
+              -t "$IMAGE/$NAME:$BRANCH" \
+              -t "$IMAGE/$NAME:$VERSION" \
+              "$SRC"
+          done
 
   trigger-deploy:
-    if: ${{ success() && github.event.client_payload.branch == 'uat' }}
-    needs: build-and-push
+    needs: push-branch-tag
+    if: ${{ !cancelled() && needs.push-branch-tag.result == 'success' && (github.event.client_payload.branch == 'uat' || github.event.client_payload.branch == 'prod') }}
     environment: ${{ github.event.client_payload.branch }}
     runs-on: ubuntu-latest
     steps:
@@ -167,7 +189,8 @@ jobs:
             }
 
   trigger-cleanup:
-    needs: build-and-push
+    needs: push-branch-tag
+    if: ${{ !cancelled() && needs.push-branch-tag.result == 'success' && github.event.client_payload.branch == 'dev' }}
     environment: ${{ github.event.client_payload.branch }}
     runs-on: ubuntu-latest
     steps:
