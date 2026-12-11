@@ -74,3 +74,6 @@
 [submodule "shared/grpc-server"]
     path = shared/grpc-server
     url = git@github.com:beartrando/shared-grpc-server.git
+[submodule "docs/tasks"]
+	path = docs/tasks
+	url = git@github.com:beartrando/dodgepoint-tasks.git
