@@ -10,6 +10,9 @@ x-platform-hosts: &platform-hosts
 services:
   gateway:
     container_name: dodgepoint-gateway
+    mem_limit: 128m
+    cpus: 0.25
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-gateway/service:${GATEWAY_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -28,6 +31,9 @@ services:
 
   auth:
     container_name: dodgepoint-auth
+    mem_limit: 112m
+    cpus: 0.25
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-auth/service:${AUTH_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -46,6 +52,9 @@ services:
 
   orchestration:
     container_name: dodgepoint-orchestration
+    mem_limit: 112m
+    cpus: 0.30
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-orchestration/service:${ORCHESTRATION_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -62,6 +71,9 @@ services:
 
   bot:
     container_name: dodgepoint-bot
+    mem_limit: 144m
+    cpus: 0.45
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-bot/service:${BOT_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -81,6 +93,9 @@ services:
 
   battle:
     container_name: dodgepoint-battle
+    mem_limit: 144m
+    cpus: 0.40
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-battle/service:${BATTLE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -97,6 +112,9 @@ services:
 
   matchmaking:
     container_name: dodgepoint-matchmaking
+    mem_limit: 144m
+    cpus: 0.35
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-matchmaking/service:${MATCHMAKING_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -113,6 +131,9 @@ services:
 
   streaming:
     container_name: dodgepoint-streaming
+    mem_limit: 160m
+    cpus: 0.50
+    cpu_shares: 1536
     image: ghcr.io/beartrando/dodgepoint-streaming/service:${STREAMING_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -131,6 +152,9 @@ services:
 
   profile:
     container_name: dodgepoint-profile
+    mem_limit: 112m
+    cpus: 0.25
+    cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-profile/service:${PROFILE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -147,6 +171,9 @@ services:
 
   engine:
     container_name: dodgepoint-engine
+    mem_limit: 224m
+    cpus: 0.75
+    cpu_shares: 2048
     image: ghcr.io/beartrando/dodgepoint-engine/service:${ENGINE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
     env_file:
@@ -170,6 +197,9 @@ services:
   opentelemetry-collector:
     image: otel/opentelemetry-collector-contrib:0.112.0
     container_name: dodgepoint-opentelemetry-collector
+    mem_limit: 256m
+    cpus: 0.35
+    cpu_shares: 512
     restart: unless-stopped
     # root нужен, чтобы писать персистентную очередь в именованный том
     user: "0:0"
@@ -197,6 +227,9 @@ services:
   redis:
     image: redis:7.2
     container_name: dodgepoint-redis
+    mem_limit: 64m
+    cpus: 0.10
+    cpu_shares: 256
     restart: unless-stopped
     networks:
       - backend
