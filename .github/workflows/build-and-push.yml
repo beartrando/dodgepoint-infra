@@ -218,3 +218,39 @@ jobs:
               "version": "${{ github.event.client_payload.version }}",
               "sha": "${{ github.event.client_payload.sha }}"
             }
+
+  summary:
+    name: Build Summary
+    needs:
+      - build-and-push
+      - push-branch-tag
+      - trigger-deploy
+      - trigger-cleanup
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write job summary
+        env:
+          SERVICE: ${{ github.event.client_payload.service }}
+          REPO: ${{ github.event.client_payload.repo }}
+          BRANCH: ${{ github.event.client_payload.branch }}
+          VERSION: ${{ github.event.client_payload.version }}
+          SHA: ${{ github.event.client_payload.sha }}
+        run: |
+          echo "## Build Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Parameter | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Service | **$SERVICE** |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Version | **$VERSION** |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Branch | $BRANCH |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Repository | $REPO |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | \`$SHA\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Job Results" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Job | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Build and Push | ${{ needs.build-and-push.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Push Branch Tag | ${{ needs.push-branch-tag.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Deploy | ${{ needs.trigger-deploy.result }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Cleanup | ${{ needs.trigger-cleanup.result }} |" >> "$GITHUB_STEP_SUMMARY"
