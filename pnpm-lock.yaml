@@ -606,6 +606,9 @@ importers:
       '@prisma/client':
         specifier: ^6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@6.0.3))(typescript@6.0.3)
+      '@shared/cache-store':
+        specifier: workspace:*
+        version: link:../../../shared/cache-store
       '@shared/errors':
         specifier: workspace:*
         version: link:../../../shared/errors
