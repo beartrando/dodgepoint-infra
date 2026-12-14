@@ -1,13 +1,13 @@
 {
   "uid": "dodgepoint-battle",
-  "title": "Dodgepoint — Бой",
-  "description": "DODGEPOINT-31: на каком участке появилась неровность боя — хост → event loop → шаг engine → BattleChannel → streaming → клиенты.",
+  "title": "Dodgepoint — Состояние приложения",
+  "description": "Геймплей и сервисы: пул ботов, runtime Node.js, шаг engine, рассылка streaming, интервалы снимков у клиентов. Хост — на доске «Dodgepoint — Хост».",
   "tags": [
     "dodgepoint"
   ],
   "timezone": "utc",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "time": {
     "from": "now-30m",
@@ -15,18 +15,6 @@
   },
   "templating": {
     "list": [
-      {
-        "name": "host",
-        "label": "Хост",
-        "type": "custom",
-        "query": "dodgepoint-host,dodgepoint-host-local",
-        "current": {
-          "selected": true,
-          "text": "dodgepoint-host",
-          "value": "dodgepoint-host"
-        },
-        "options": []
-      },
       {
         "name": "service",
         "label": "Сервис",
@@ -53,8 +41,8 @@
   "panels": [
     {
       "type": "row",
-      "title": "1. Хост: CPU, память, swap (hostmetrics)",
-      "id": 1,
+      "title": "1. Пул ботов",
+      "id": 101,
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -66,69 +54,23 @@
     },
     {
       "type": "timeseries",
-      "title": "CPU",
-      "id": 2,
-      "description": "Доля времени CPU по состояниям; wait — iowait",
+      "title": "Свободные боты пула",
+      "id": 102,
+      "description": "bot.pool.free — свободны для приглашения (не входят в битву, не играют, не ждут возврата); bot.pool.size — всего в пуле",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 12,
         "x": 0,
-        "y": 1
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 5,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (state) (rate(system_cpu_time_seconds_total{job=\"$host\"}[$__rate_interval])) / scalar(count(count by (cpu) (system_cpu_time_seconds_total{job=\"$host\"})))",
-          "legendFormat": "{{state}}",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "Load average и очередь",
-      "id": 3,
-      "description": "load на 2 ядра > 2 — CPU не хватает; blocked — ждут диск (в т.ч. swap)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
         "y": 1
       },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
             "lineWidth": 1,
             "fillOpacity": 5,
@@ -152,8 +94,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "system_cpu_load_average_1m{job=\"$host\"}",
-          "legendFormat": "load 1m",
+          "expr": "sum(bot_pool_free{job=\"dodgepoint-bot\"})",
+          "legendFormat": "свободны",
           "refId": "A"
         },
         {
@@ -161,30 +103,31 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status) (system_processes_count{job=\"$host\"})",
-          "legendFormat": "процессы {{status}}",
+          "expr": "sum(bot_pool_size{job=\"dodgepoint-bot\"})",
+          "legendFormat": "в пуле",
           "refId": "B"
         }
       ]
     },
     {
       "type": "timeseries",
-      "title": "Память и swap",
-      "id": 4,
-      "description": "",
+      "title": "Приглашения ботов",
+      "id": 103,
+      "description": "bot.pool.invites: accepted — пошёл свободный бот; dropped — свободных нет, в битве будет меньше ботов",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 16,
+        "w": 12,
+        "x": 12,
         "y": 1
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "short",
+          "min": 0,
           "custom": {
             "lineWidth": 1,
             "fillOpacity": 5,
@@ -208,39 +151,31 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (state) (system_memory_utilization_ratio{job=\"$host\"})",
-          "legendFormat": "RAM {{state}}",
+          "expr": "sum by (result) (increase(bot_pool_invites_total{job=\"dodgepoint-bot\"}[$__rate_interval]))",
+          "legendFormat": "{{result}}",
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (state) (system_paging_utilization_ratio{job=\"$host\"})",
-          "legendFormat": "swap {{state}}",
-          "refId": "B"
         }
       ]
     },
     {
       "type": "timeseries",
-      "title": "Подкачка (swap in/out)",
-      "id": 5,
-      "description": "major page in/out: >0 во время боя — процессы ждут диск",
+      "title": "Вход ботов в битвы",
+      "id": 104,
+      "description": "bot.connect: invited, joined, gave_up (reason — почему бот бросил вход)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 12,
         "x": 0,
         "y": 9
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "unit": "short",
+          "min": 0,
           "custom": {
             "lineWidth": 1,
             "fillOpacity": 5,
@@ -264,30 +199,31 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (direction) (rate(system_paging_operations_total{job=\"$host\", type=\"major\"}[$__rate_interval]))",
-          "legendFormat": "{{direction}}",
+          "expr": "sum by (result, reason) (increase(bot_connect_total{job=\"dodgepoint-bot\"}[$__rate_interval]))",
+          "legendFormat": "{{result}} {{reason}}",
           "refId": "A"
         }
       ]
     },
     {
       "type": "timeseries",
-      "title": "CPU контейнеров",
-      "id": 6,
-      "description": "Все стеки на хосте (docker_stats)",
+      "title": "BattleStart ботов",
+      "id": 105,
+      "description": "bot.start: sent — отправлено, rejected — engine ещё не принял (not_admitted, battle_not_found)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 8,
+        "w": 12,
+        "x": 12,
         "y": 9
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "unit": "short",
+          "min": 0,
           "custom": {
             "lineWidth": 1,
             "fillOpacity": 5,
@@ -311,102 +247,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(8, sum by (container_name) (container_cpu_utilization_ratio{job=\"$host\"}))",
-          "legendFormat": "{{container_name}}",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "Память контейнеров",
-      "id": 7,
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 9
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 5,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "topk(8, sum by (container_name) (container_memory_usage_total_bytes{job=\"$host\"}))",
-          "legendFormat": "{{container_name}}",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "Throttling контейнеров",
-      "id": 8,
-      "description": "Доля времени, когда контейнер упёрся в лимит cpus",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 17
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 5,
-            "showPoints": "never"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "topk(8, sum by (container_name) (rate(container_cpu_throttling_data_throttled_time_nanoseconds_total{job=\"$host\"}[$__rate_interval]))) / 1e9",
-          "legendFormat": "{{container_name}}",
+          "expr": "sum by (result) (increase(bot_start_total{job=\"dodgepoint-bot\"}[$__rate_interval]))",
+          "legendFormat": "{{result}}",
           "refId": "A"
         }
       ]
@@ -420,7 +262,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 17
       },
       "panels": []
     },
@@ -437,7 +279,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 26
+        "y": 18
       },
       "fieldConfig": {
         "defaults": {
@@ -484,7 +326,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 26
+        "y": 18
       },
       "fieldConfig": {
         "defaults": {
@@ -531,7 +373,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 26
+        "y": 18
       },
       "fieldConfig": {
         "defaults": {
@@ -578,7 +420,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 34
+        "y": 26
       },
       "fieldConfig": {
         "defaults": {
@@ -625,7 +467,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 34
+        "y": 26
       },
       "fieldConfig": {
         "defaults": {
@@ -672,7 +514,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 34
+        "y": 26
       },
       "fieldConfig": {
         "defaults": {
@@ -715,7 +557,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 34
       },
       "panels": []
     },
@@ -732,7 +574,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 43
+        "y": 35
       },
       "fieldConfig": {
         "defaults": {
@@ -788,7 +630,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 43
+        "y": 35
       },
       "fieldConfig": {
         "defaults": {
@@ -835,7 +677,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 43
+        "y": 35
       },
       "fieldConfig": {
         "defaults": {
@@ -900,7 +742,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 51
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -974,7 +816,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 51
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -1030,7 +872,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 51
+        "y": 43
       },
       "fieldConfig": {
         "defaults": {
@@ -1095,7 +937,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 59
+        "y": 51
       },
       "fieldConfig": {
         "defaults": {
@@ -1138,7 +980,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 67
+        "y": 59
       },
       "panels": []
     },
@@ -1155,7 +997,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 68
+        "y": 60
       },
       "fieldConfig": {
         "defaults": {
@@ -1211,7 +1053,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 68
+        "y": 60
       },
       "fieldConfig": {
         "defaults": {
@@ -1267,7 +1109,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 68
+        "y": 60
       },
       "fieldConfig": {
         "defaults": {
@@ -1323,7 +1165,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 76
+        "y": 68
       },
       "fieldConfig": {
         "defaults": {
@@ -1370,7 +1212,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 76
+        "y": 68
       },
       "fieldConfig": {
         "defaults": {
@@ -1417,7 +1259,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 76
+        "y": 68
       },
       "fieldConfig": {
         "defaults": {
@@ -1469,7 +1311,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 84
+        "y": 76
       },
       "panels": []
     },
@@ -1486,7 +1328,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 85
+        "y": 77
       },
       "fieldConfig": {
         "defaults": {
@@ -1533,7 +1375,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 85
+        "y": 77
       },
       "fieldConfig": {
         "defaults": {
