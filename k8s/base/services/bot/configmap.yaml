@@ -28,3 +28,4 @@ data:
 
   # Возврат выбывшего бота в ту же арену, с
   BOT_REJOIN_DELAY: "3"
+  BOT_BATTLE_STALE_AFTER: "60"
