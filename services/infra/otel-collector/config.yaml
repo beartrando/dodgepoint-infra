@@ -53,11 +53,25 @@ receivers:
         metrics:
           system.paging.utilization:
             enabled: true
-      # disk — I/O дисков (iowait при swap); filesystem не включён: с root_path в этой
-      # версии коллектора он падает на чтении /mounts.
+      # disk — I/O дисков (iowait при swap). filesystem — отдельным ресивером ниже:
+      # с root_path в этой версии коллектора он падает на чтении /mounts.
       disk:
       network:
       processes:
+
+  # Заполненность дисков хоста (TASK-49). Без root_path: читает монтирования контейнера,
+  # где корень хоста — /hostfs (только чтение); берём его и /boot, /boot/efi, если есть.
+  # mountpoint в метриках — с префиксом /hostfs. В Prometheus: system_filesystem_utilization_ratio.
+  hostmetrics/filesystem:
+    collection_interval: 60s
+    scrapers:
+      filesystem:
+        include_mount_points:
+          mount_points: ["^/hostfs(/boot(/efi)?)?$"]
+          match_type: regexp
+        metrics:
+          system.filesystem.utilization:
+            enabled: true
 
   # Контейнеры всех стеков на хосте: CPU, память, throttling (docker.sock только на чтение).
   # API 1.44 — Docker 25+ (Docker 29 ниже 1.44 не принимает).
@@ -143,6 +157,6 @@ service:
       processors: [memory_limiter, batch]
       exporters: [otlphttp/prometheus]
     metrics/host:
-      receivers: [hostmetrics, docker_stats]
+      receivers: [hostmetrics, hostmetrics/filesystem, docker_stats]
       processors: [memory_limiter, resource/host, transform/host, batch]
       exporters: [otlphttp/prometheus]
