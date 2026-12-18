@@ -100,7 +100,7 @@
 | App name | 30 | Spin Sword Arena |
 | Short description | 80 | по фактам из раздела 0 |
 | Full description | 4000 | суть, управление, бонусы, режимы, «бесплатно, без рекламы»; без обещаний того, чего нет |
-| App icon | 512×512 PNG | **нет** (`services/front/store/play-icon-512.png` — иконка Dodgepoint). Сделать 512×512 из `services/front/brand/spinswordarena/icon.png` (1024×1024) |
+| App icon | 512×512 PNG | есть: `services/front/brand/spinswordarena/play-icon-512.png` (как на экране боя; генерирует `brand/spinswordarena/generate.py`) |
 | Feature graphic | 1024×500 PNG/JPG | **нет** — сделать на основе `brand/spinswordarena/logo.png` (1600×560) |
 | Phone screenshots | 2–8, 16:9 или 9:16, сторона 320–3840 | **нет** — снять с игры (бой с несколькими мечами, тренировка, лобби, профиль) |
 | Video (YouTube) | необязательно | позже, когда будет трейлер |
