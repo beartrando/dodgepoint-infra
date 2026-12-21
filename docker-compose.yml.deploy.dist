@@ -246,7 +246,7 @@ services:
     image: redis:7.2
     container_name: dodgepoint-redis
     mem_limit: 64m
-    cpus: 0.10
+    cpus: 0.5
     cpu_shares: 256
     restart: unless-stopped
     networks:
