@@ -149,10 +149,31 @@ jobs:
               exit 1
             fi
 
-            docker buildx imagetools create \
+            if [ "$BRANCH" = "dev" ]; then
+              docker buildx imagetools create \
+                -t "$IMAGE/$NAME:$BRANCH" \
+                -t "$IMAGE/$NAME:$VERSION" \
+                "$SRC"
+              continue
+            fi
+
+            # Образ собран на dev, и версия внутри — dev (TASK-93). Код не пересобирается:
+            # поверх того же образа записывается только версия этого выпуска.
+            docker buildx build --push --provenance=false \
+              --build-arg SRC="$SRC" \
+              --build-arg VERSION="$VERSION" \
               -t "$IMAGE/$NAME:$BRANCH" \
               -t "$IMAGE/$NAME:$VERSION" \
-              "$SRC"
+              - <<'DOCKERFILE'
+          ARG SRC
+          FROM $SRC
+          ARG VERSION
+          ENV APP_VERSION=$VERSION
+          LABEL org.opencontainers.image.version=$VERSION
+          COPY <<EOF /usr/src/app/VERSION
+          $VERSION
+          EOF
+          DOCKERFILE
           done
 
   trigger-deploy:
