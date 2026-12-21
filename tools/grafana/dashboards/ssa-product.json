@@ -1,0 +1,351 @@
+{
+  "uid": "ssa-product",
+  "title": "Spin Sword Arena — игроки",
+  "tags": [
+    "dodgepoint",
+    "product"
+  ],
+  "timezone": "Europe/Kiev",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "cost",
+        "label": "Серверы, грн в месяц",
+        "type": "textbox",
+        "query": "960",
+        "current": {
+          "text": "960",
+          "value": "960"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Игроки за день",
+      "type": "timeseries",
+      "description": "Люди, сыгравшие хотя бы один бой. Тренировка не считается.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": null,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n)\nSELECT (day::timestamp AT TIME ZONE 'Europe/Kiev') AS time, count(DISTINCT profile_id) AS \"Игроки\"\nFROM e WHERE (day::timestamp AT TIME ZONE 'Europe/Kiev') BETWEEN $__timeFrom()::timestamptz AND $__timeTo()::timestamptz GROUP BY day ORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Игроки за 30 дней",
+      "type": "timeseries",
+      "description": "Разные люди за 30 дней, включая этот день.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": null,
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n)\nSELECT (d.day::timestamp AT TIME ZONE 'Europe/Kiev') AS time, (SELECT count(DISTINCT profile_id) FROM e WHERE e.day > d.day::date - 30 AND e.day <= d.day::date) AS \"Игроки за 30 дней\"\nFROM generate_series(($__timeFrom()::timestamptz AT TIME ZONE 'Europe/Kiev')::date, LEAST(($__timeTo()::timestamptz AT TIME ZONE 'Europe/Kiev')::date, (now() AT TIME ZONE 'Europe/Kiev')::date), interval '1 day') AS d(day) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Новые игроки",
+      "type": "timeseries",
+      "description": "День первого боя. После удаления аккаунта или переустановки игрок считается новым.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": null,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n), f AS (SELECT profile_id, min(day) AS day FROM e GROUP BY 1)\nSELECT (day::timestamp AT TIME ZONE 'Europe/Kiev') AS time, count(*) AS \"Новые игроки\"\nFROM f WHERE (day::timestamp AT TIME ZONE 'Europe/Kiev') BETWEEN $__timeFrom()::timestamptz AND $__timeTo()::timestamptz GROUP BY day ORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Возвраты: 1, 7 и 30 день",
+      "type": "table",
+      "description": "Сыграл ровно через N дней после первого боя. Учтены только игроки, у которых этот день уже прошёл.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": null,
+          "custom": {}
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Доля"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n), f AS (SELECT profile_id, min(day) AS day FROM e GROUP BY 1), n(n) AS (VALUES (1), (7), (30))\nSELECT 'D' || n.n AS \"Возврат\", count(*) AS \"Новых игроков\",\n  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM e WHERE e.profile_id = f.profile_id AND e.day = f.day + n.n)) AS \"Вернулись\",\n  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM e WHERE e.profile_id = f.profile_id AND e.day = f.day + n.n))::float / count(*) AS \"Доля\"\nFROM f CROSS JOIN n WHERE f.day + n.n < (now() AT TIME ZONE 'Europe/Kiev')::date AND (f.day::timestamp AT TIME ZONE 'Europe/Kiev') BETWEEN $__timeFrom()::timestamptz AND $__timeTo()::timestamptz\nGROUP BY n.n ORDER BY n.n"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Бои: с людьми и только с ботами",
+      "type": "timeseries",
+      "description": "С другими людьми — за бой в нём побывало не меньше двух людей, не обязательно одновременно.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": null,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n), b AS (SELECT battle_id, min(day) AS day, count(DISTINCT profile_id) AS humans FROM e GROUP BY 1)\nSELECT (day::timestamp AT TIME ZONE 'Europe/Kiev') AS time, count(*) FILTER (WHERE humans >= 2) AS \"С другими людьми\", count(*) FILTER (WHERE humans = 1) AS \"Один с ботами\"\nFROM b WHERE (day::timestamp AT TIME ZONE 'Europe/Kiev') BETWEEN $__timeFrom()::timestamptz AND $__timeTo()::timestamptz GROUP BY day ORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Средняя длина сессии",
+      "type": "timeseries",
+      "description": "Бои с перерывом до 30 минут. Меню и ожидание до первого боя не входят.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": null,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n), p AS (\n  SELECT *, max(left_at) OVER (PARTITION BY profile_id ORDER BY joined_at, left_at ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev FROM e\n), s AS (\n  SELECT *, count(*) FILTER (WHERE prev IS NULL OR joined_at > prev + interval '30 minutes') OVER (PARTITION BY profile_id ORDER BY joined_at, left_at) AS n FROM p\n), x AS (SELECT min(day) AS day, extract(epoch FROM max(left_at) - min(joined_at)) AS len FROM s GROUP BY profile_id, n)\nSELECT (day::timestamp AT TIME ZONE 'Europe/Kiev') AS time, avg(len) AS \"Средняя сессия\"\nFROM x WHERE (day::timestamp AT TIME ZONE 'Europe/Kiev') BETWEEN $__timeFrom()::timestamptz AND $__timeTo()::timestamptz GROUP BY day ORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Стоимость серверов на игрока, грн в месяц",
+      "type": "stat",
+      "description": "Стоимость в месяц (поле вверху) на число игроков за последние 30 дней.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "dodgepoint-battle"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "decimals": 2,
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "dodgepoint-battle"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH e AS (\n  SELECT e.profile_id, e.battle_id, e.joined_at, COALESCE(e.left_at, e.joined_at) AS left_at, (e.joined_at AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Kiev')::date AS day\n  FROM battle_participant_entries e JOIN battles b ON b.id = e.battle_id\n  WHERE NOT e.is_bot AND NOT b.training AND b.game = 'SpinSword'\n)\nSELECT ($cost)::float / NULLIF(count(DISTINCT profile_id), 0) AS \"Грн на игрока\"\nFROM e WHERE day > (now() AT TIME ZONE 'Europe/Kiev')::date - 30"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 include tools/make/main.mk
 include tools/play-publish.mk
 include tools/grafana.mk
+include tools/media.mk
 
 FLUTTER_SERVICES := front
 

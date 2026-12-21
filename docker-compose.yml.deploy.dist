@@ -7,8 +7,16 @@ x-platform-hosts: &platform-hosts
   - "tempo:10.100.0.1"
   - "prometheus:10.100.0.1"
 
+# Логи контейнеров не копятся (TASK-101): не больше 3 файлов по 10 МБ на сервис.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   gateway:
+    logging: *logging
     container_name: dodgepoint-gateway
     mem_limit: 128m
     cpus: 0.25
@@ -30,6 +38,7 @@ services:
       start_period: 20s
 
   auth:
+    logging: *logging
     container_name: dodgepoint-auth
     mem_limit: 112m
     cpus: 0.25
@@ -51,6 +60,7 @@ services:
       start_period: 20s
 
   orchestration:
+    logging: *logging
     container_name: dodgepoint-orchestration
     mem_limit: 112m
     cpus: 0.30
@@ -70,6 +80,7 @@ services:
       start_period: 20s
 
   bot:
+    logging: *logging
     container_name: dodgepoint-bot
     mem_limit: 144m
     cpus: 0.45
@@ -92,6 +103,7 @@ services:
       start_period: 20s
 
   battle:
+    logging: *logging
     container_name: dodgepoint-battle
     mem_limit: 144m
     cpus: 0.40
@@ -111,6 +123,7 @@ services:
       start_period: 20s
 
   matchmaking:
+    logging: *logging
     container_name: dodgepoint-matchmaking
     mem_limit: 144m
     cpus: 0.35
@@ -130,6 +143,7 @@ services:
       start_period: 20s
 
   streaming:
+    logging: *logging
     container_name: dodgepoint-streaming
     mem_limit: 160m
     cpus: 0.50
@@ -151,6 +165,7 @@ services:
       start_period: 20s
 
   profile:
+    logging: *logging
     container_name: dodgepoint-profile
     mem_limit: 112m
     cpus: 0.25
@@ -170,6 +185,7 @@ services:
       start_period: 20s
 
   engine:
+    logging: *logging
     container_name: dodgepoint-engine
     mem_limit: 224m
     cpus: 0.75
@@ -195,6 +211,7 @@ services:
       start_period: 20s
 
   opentelemetry-collector:
+    logging: *logging
     image: otel/opentelemetry-collector-contrib:0.112.0
     container_name: dodgepoint-opentelemetry-collector
     mem_limit: 256m
@@ -225,6 +242,7 @@ services:
       disable: true   # distroless-образ: нет shell/wget; статус на :13133 (health_check)
 
   redis:
+    logging: *logging
     image: redis:7.2
     container_name: dodgepoint-redis
     mem_limit: 64m
