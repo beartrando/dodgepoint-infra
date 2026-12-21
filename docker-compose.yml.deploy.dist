@@ -7,7 +7,7 @@ x-platform-hosts: &platform-hosts
   - "tempo:10.100.0.1"
   - "prometheus:10.100.0.1"
 
-# Логи контейнеров не копятся (TASK-101): не больше 3 файлов по 10 МБ на сервис.
+# Логи контейнеров не копятся (TASK-103): не больше 3 файлов по 10 МБ на сервис.
 x-logging: &logging
   driver: json-file
   options:
