@@ -40,7 +40,7 @@ services:
   auth:
     logging: *logging
     container_name: dodgepoint-auth
-    mem_limit: 112m
+    mem_limit: 144m
     cpus: 0.25
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-auth/service:${AUTH_VERSION:-${DEFAULT_VERSION}}
@@ -62,7 +62,7 @@ services:
   orchestration:
     logging: *logging
     container_name: dodgepoint-orchestration
-    mem_limit: 112m
+    mem_limit: 144m
     cpus: 0.30
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-orchestration/service:${ORCHESTRATION_VERSION:-${DEFAULT_VERSION}}
@@ -167,7 +167,7 @@ services:
   profile:
     logging: *logging
     container_name: dodgepoint-profile
-    mem_limit: 112m
+    mem_limit: 144m
     cpus: 0.25
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-profile/service:${PROFILE_VERSION:-${DEFAULT_VERSION}}
