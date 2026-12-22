@@ -54,6 +54,16 @@ jobs:
 
             trap cleanup EXIT
 
+            # Предупреждение игроков (TASK-156): пока сервис выкладывается, клиенты видят
+            # «Сервер будет скоро перезагружен». Отметку ставит скрипт в контейнере orchestration;
+            # снимается только после успешной выкладки. Orchestration недоступна — выкладка идёт дальше.
+            maintenance() {
+              docker compose exec -T orchestration node dist/maintenance.js "$1" "$SERVICE" \
+                || echo "⚠️ maintenance $1 $SERVICE: orchestration unavailable, continue"
+            }
+
+            maintenance start
+
             # внешняя платформа (WireGuard wg0) — синхронно с x-platform-hosts в docker-compose.yml
             PLATFORM_IP="10.100.0.1"
 
@@ -83,6 +93,8 @@ jobs:
             docker compose pull "$SERVICE"
 
             docker compose up -d "$SERVICE" --remove-orphans --force-recreate
+
+            maintenance finish
 
             if [ -n "$OLD_IMAGE" ]; then
               docker rmi "$OLD_IMAGE" 2>/dev/null || true
