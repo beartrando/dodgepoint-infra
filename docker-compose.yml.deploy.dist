@@ -145,7 +145,8 @@ services:
   streaming:
     logging: *logging
     container_name: dodgepoint-streaming
-    mem_limit: 160m
+    # TASK-168: сжатие WebSocket (TASK-163) — на 50 соединениях ~90 % от 160m
+    mem_limit: 256m
     cpus: 0.50
     cpu_shares: 1536
     image: ghcr.io/beartrando/dodgepoint-streaming/service:${STREAMING_VERSION:-${DEFAULT_VERSION}}
