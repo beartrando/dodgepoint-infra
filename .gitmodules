@@ -77,3 +77,6 @@
 [submodule "docs/tasks"]
 	path = docs/tasks
 	url = git@github.com:beartrando/dodgepoint-tasks.git
+[submodule "services/admin"]
+	path = services/admin
+	url = git@github.com:beartrando/dodgepoint-admin.git

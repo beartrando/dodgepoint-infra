@@ -2,6 +2,8 @@ packages:
   - 'services/server/*'
   - 'services/infra/*'
   - 'services/*'
+  # Админская панель собирается отдельно, со своим package-lock.json (TASK-199).
+  - '!services/admin'
   - 'shared/*'
   - 'tools/*'
 
