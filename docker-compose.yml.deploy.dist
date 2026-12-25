@@ -19,7 +19,8 @@ services:
     logging: *logging
     container_name: dodgepoint-gateway
     mem_limit: 128m
-    cpus: 0.25
+    # TASK-186: на 100 ботах упирался в 0.25; engine и streaming важнее по cpu_shares
+    cpus: 0.35
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-gateway/service:${GATEWAY_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
@@ -63,7 +64,8 @@ services:
     logging: *logging
     container_name: dodgepoint-orchestration
     mem_limit: 144m
-    cpus: 0.30
+    # TASK-186: на 100 ботах упирался в 0.30; engine и streaming важнее по cpu_shares
+    cpus: 0.45
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-orchestration/service:${ORCHESTRATION_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
@@ -83,7 +85,8 @@ services:
     logging: *logging
     container_name: dodgepoint-bot
     mem_limit: 144m
-    cpus: 0.45
+    # TASK-186: на 100 ботах упирался в 0.45; engine и streaming важнее по cpu_shares
+    cpus: 0.70
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-bot/service:${BOT_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
@@ -106,7 +109,8 @@ services:
     logging: *logging
     container_name: dodgepoint-battle
     mem_limit: 144m
-    cpus: 0.40
+    # TASK-186: на 100 ботах упирался в 0.40; engine и streaming важнее по cpu_shares
+    cpus: 0.55
     cpu_shares: 512
     image: ghcr.io/beartrando/dodgepoint-battle/service:${BATTLE_VERSION:-${DEFAULT_VERSION}}
     restart: unless-stopped
