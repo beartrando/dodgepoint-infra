@@ -24,7 +24,7 @@ pnpm --filter @tools/play-publish build   # или: make play-build
 | `PLAY_PACKAGE_NAME` | package name, по умолчанию `org.beartrando.dodgepoint` |
 
 Локальный ключ: `../secret/keys/googlePlay/google-play-key.json` (секреты
-раскатывает `secret/set_secrets_for_google_play.pl`).
+раскатывает `secret/set_secrets_for_front_services.pl`).
 
 Service account должен быть приглашён в Play Console → Users and permissions
 с правами **Release manager**.
