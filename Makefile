@@ -3,7 +3,6 @@ include tools/play-publish.mk
 include tools/grafana.mk
 include tools/media.mk
 include tools/match.mk
-include tools/backlog.mk
 
 FLUTTER_SERVICES := front
 
