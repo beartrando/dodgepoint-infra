@@ -64,7 +64,7 @@ for file in "${files[@]}"; do
             dashboard,
             folderUid: process.argv[2],
             overwrite: true,
-            message: "make grafana-dashboards-publish",
+            message: "publish-dashboards.sh",
         }));
     ' "$file" "$GRAFANA_FOLDER_UID")
 

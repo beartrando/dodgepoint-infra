@@ -12,7 +12,7 @@ account. **API не умеет создавать приложение в Play C
 
 ```bash
 # из корня монорепо
-pnpm --filter @tools/play-publish build   # или: make play-build
+pnpm --filter @tools/play-publish build
 ```
 
 ## Окружение
@@ -46,10 +46,6 @@ node dist/index.js listing-sync --dir <каталог> [--replace-images]
 node dist/index.js testers-sync --track closed --file testers.txt
 # заменяет список тестеров трека (email по одному на строку, # — комментарий)
 ```
-
-make-обёртки (из корня монорепо): `make play-status`, `make play-release-wait
-track=internal`, `make play-listing-sync dir=metadata`, `make play-testers-sync
-file=testers.txt`.
 
 ## Структура каталога метаданных (listing-sync)
 
