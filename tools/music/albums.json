@@ -1,0 +1,22 @@
+{
+  "albums": [
+    {"name": "main", "title": "Основной", "tracks": [{"name": "battle", "title": "Битва"}]},
+    {
+      "name": "vikings",
+      "title": "Викинги",
+      "tracks": [
+        {"name": "1-hall", "title": "Чертог"},
+        {"name": "2-oars", "title": "Гребцы"},
+        {"name": "3-shieldwall", "title": "Стена щитов"},
+        {"name": "4-pyre", "title": "Погребальный костёр"},
+        {"name": "5-whale-road", "title": "Морская дорога"},
+        {"name": "6-seer", "title": "Провидица"},
+        {"name": "7-berserk", "title": "Берсерк"},
+        {"name": "8-ravens", "title": "Вороны"},
+        {"name": "9-frost", "title": "Мороз"},
+        {"name": "10-longship", "title": "Драккар"},
+        {"name": "11-ragnarok", "title": "Рагнарёк"}
+      ]
+    }
+  ]
+}
